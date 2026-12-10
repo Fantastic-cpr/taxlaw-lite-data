@@ -1,10 +1,19 @@
 name: 轻量版数据云端更新
 
+# ── 设计约定（改这个文件前先读）────────────────────────────────────
+# 1. 不依赖准点：schedule 只是「每天试一次」，实际可能晚几分钟到几小时。
+#    判断今天有没有更新，看数据内容（total / dataDate），不要看「几点跑的」。
+# 2. 幂等：没有新法规时 cloud_update.py 返回 0，不产生提交、不推送。
+#    所以这条流水线被重复触发（外部定时器 + GitHub 自己的 schedule 同时命中）是安全的。
+# 3. 历史恒定：推送用 checkout --orphan + 强推，让仓库始终只有一个提交、体积不增长。
+#    代价是提交历史会被压平；为此在推送前加了「远端没被别人动过」的检查，
+#    并改用 --force-with-lease，避免覆盖运行期间他人提交。
+# ──────────────────────────────────────────────────────────────────
+
 on:
   schedule:
     # 每天 08:23（北京时间）= 00:23 UTC
     # 特意避开整点：GitHub 官方提示整点前后负载高，排程任务可能被延后或丢弃。
-    # 不依赖准点执行 —— 下游判断「今天有没有更新」而不是「08:23 是否已更新」。
     - cron: "23 0 * * *"
   workflow_dispatch:
     inputs:
@@ -35,6 +44,10 @@ jobs:
         with:
           fetch-depth: 0
           ref: main
+
+      - name: 记录起始提交（供推送前做覆盖保护）
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: 准备 Python
         uses: actions/setup-python@v5
@@ -67,6 +80,19 @@ jobs:
         if: steps.upd.outputs.changed == 'true'
         run: |
           set -euo pipefail
+
+          # ── 覆盖保护 ────────────────────────────────────────────────
+          # 本步骤会用 `checkout --orphan` + 强推重写 main 的历史（为了让仓库体积恒定），
+          # 副作用是：如果运行期间有人往 main 推过提交，这次强推会把它覆盖掉。
+          # 所以先确认远端 main 仍然停在本次检出时的那个提交；动过就放弃本次推送。
+          base="${{ steps.base.outputs.sha }}"
+          git fetch -q origin main
+          remote=$(git rev-parse origin/main)
+          if [ "$remote" != "$base" ]; then
+            echo "::error::main 在本次运行期间被更新（${base:0:7} -> ${remote:0:7}），为免覆盖人工提交，本次不推送。下次定时任务会带上最新提交重新生成。"
+            exit 1
+          fi
+
           git config user.name "taxlib-bot"
           git config user.email "taxlib-bot@users.noreply.github.com"
           msg="data: $(python3 - <<'PY'
@@ -80,7 +106,8 @@ jobs:
           git commit -q -m "$msg"
           git branch -D main || true
           git branch -m main
-          git push -f origin main
+          # --force-with-lease 再兜一层：远端若已变化，服务端会直接拒绝
+          git push --force-with-lease=main:"$base" origin main
           echo "已推送：$msg"
 
       - name: 刷新 CDN 清单缓存
