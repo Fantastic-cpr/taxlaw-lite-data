@@ -13,6 +13,7 @@
 """
 
 import argparse
+import datetime
 import gzip
 import html
 import json
@@ -27,6 +28,11 @@ ROOT = os.path.abspath(os.path.join(BASE, ".."))
 SRC = os.path.join(ROOT, "data")
 API = "https://www.chinatax.gov.cn/getFileListByCodeId"
 CHANNEL = "29a88b67e4b149cfa9fac7919dfb08a5"
+
+# 公文落款日期，形如「2026年11月19日」（允许中间有空格）
+DOC_DATE_RE = re.compile(r"((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+# 正文尾部的页面残留行，参与日期判定会误伤
+JUNK_LINE_RE = re.compile(r"^(【[^】]{1,8}】|--?>|→|扫一扫.*|分享到.*|关闭窗口.*|打印本页.*)$")
 
 CAT_MAP = {
     "c100009": "法律", "c100010": "行政法规", "c100011": "税务部门规章",
@@ -123,6 +129,57 @@ def guess_tax(title, body):
     return ",".join(found[:3]) if found else "其他税费"
 
 
+def doc_date(body, fallback=""):
+    """取正文末尾的成文日期（即文件本身的发文日期）。
+
+    政府公文一般在正文最后一行落款处写「2026年11月19日」，而页面 meta 里的
+    PubDate 是「这条内容被发布到网站上的时间」，两者常差几天到几周。
+    列表展示应以文件本身的日期为准，取不到才退回 PubDate。
+
+    判定顺序（越靠前越可靠）：
+    1. 末尾若干行里「整行只有一个日期」的最后一个 —— 公文落款的标准写法；
+    2. 否则退一步，取末尾里出现的最后一个日期；
+    3. 都不行就用 fallback（PubDate）。
+
+    两个坑：
+    - 正文尾部常混着「【打印】【下载】-->」这类页面残留，先剔除；
+    - 末句可能是「本规则自2027年1月1日起施行」且独立成行，
+      所以**遇到未来日期就跳过，继续往前找**，落款不会比今天还晚。
+    """
+    if not body:
+        return fallback
+    lines = [l.strip() for l in body[-800:].splitlines() if l.strip()]
+    lines = [l for l in lines if not JUNK_LINE_RE.match(l)]
+
+    for line in reversed(lines[-14:]):
+        m = re.fullmatch(r"((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", line)
+        if m:
+            got = _iso(m.groups())
+            if got:
+                return got
+
+    tail = "\n".join(lines[-14:])
+    for groups in reversed(DOC_DATE_RE.findall(tail[-400:])):
+        got = _iso(groups)
+        if got:
+            return got
+    return fallback
+
+
+def _iso(groups):
+    """把 (年,月,日) 转成 YYYY-MM-DD；不合理或明显是未来的日期返回 None。"""
+    try:
+        y, m, d = (int(x) for x in groups)
+        day = datetime.date(y, m, d)
+    except Exception:
+        return None
+    if day > datetime.date.today() + datetime.timedelta(days=7):
+        return None          # 未来的日期多半是施行日期，不是落款
+    if day.year < 1949:
+        return None
+    return "%04d-%02d-%02d" % (y, m, d)
+
+
 def parse_detail(url):
     url = url.replace("http://www.chinatax.gov.cn/zcfgk/", "https://fgk.chinatax.gov.cn/zcfgk/")
     h = fetch(url)
@@ -154,6 +211,7 @@ def parse_detail(url):
             break
     if not body or not title:
         return None
+    pub = doc_date(body, pub)
     return [0, title.strip(), body, cat, "法规库", aging, pub, docno,
             guess_tax(title, body), url.replace("http://", "https://")]
 

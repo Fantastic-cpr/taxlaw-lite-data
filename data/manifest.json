@@ -1,6 +1,6 @@
 {
-  "version": "1.2.3-lite",
-  "dataDate": "2026-12-09",
+  "version": "1.2.4-lite",
+  "dataDate": "2026-12-01",
   "total": 12145,
   "snippetChars": 120,
   "fields": [
@@ -16,86 +16,86 @@
     "url"
   ],
   "index": {
-    "file": "data/index-1.2.3-lite.bin",
-    "bytes": 1419946,
-    "sha256": "f5bfcb91057f303c4e640b7e936535710a89892e23eeefc019679eb6a565b0d1",
+    "file": "data/index-1.2.4-lite.bin",
+    "bytes": 1419965,
+    "sha256": "33d75957a1b3117542ccd7d1a0a9cfe388ea9018ba073bd9e533eeee51a68e51",
     "rows": 12145
   },
   "fullParts": [
     {
-      "file": "data/full-1.2.3-lite-01.bin",
+      "file": "data/full-1.2.4-lite-01.bin",
       "bytes": 891830,
-      "sha256": "0170c7a2692891c3f2c232f91f0d568ccb4a6330ba22c7656af3aba3c3bdb864",
+      "sha256": "f73845a13f869b2b1b3ac7ce6014d3b0a59c1348ada895b63d3b2bc271d3b6cd",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-02.bin",
+      "file": "data/full-1.2.4-lite-02.bin",
       "bytes": 996482,
-      "sha256": "390f8372851416d5210e3e439d066f584c1c179c5fbb3c951b0953e91cfb98bf",
+      "sha256": "cc17dacb4438c9df5afb5161978e2f7c0ed2241df3db006044471fd0ab82a0ab",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-03.bin",
+      "file": "data/full-1.2.4-lite-03.bin",
       "bytes": 1001904,
-      "sha256": "38b64d7438d4ff45f669069b4bc5d6369cd9cd76647c9ed142fcc189973edca0",
+      "sha256": "4eb00f49dfa1a61be6380063d36c82bb16a0b39b44cf311a255be53891e69f3c",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-04.bin",
+      "file": "data/full-1.2.4-lite-04.bin",
       "bytes": 979990,
-      "sha256": "cdccda41899140fa653be66b828758e800ed248ba8c18768e7234313fb8e9684",
+      "sha256": "79dc0091ca56955da54b05da53476d3850b562855ef80d9c290db4a2f704dff4",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-05.bin",
+      "file": "data/full-1.2.4-lite-05.bin",
       "bytes": 1316913,
-      "sha256": "a47098e9fd435f3188a6e45c44cc0d4aa814ec13960224a638de7a457d8c1c6d",
+      "sha256": "4e14892106b187f37ecb136ebb1d655ac1fbb31ecdf6b60fb28c0599b36d2aa2",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-06.bin",
+      "file": "data/full-1.2.4-lite-06.bin",
       "bytes": 1027613,
-      "sha256": "397f4816cbcf7df9277e749b74fb90b3b6a91dabf41c119d6585556c407ce179",
+      "sha256": "2420013992e9e012d41d0842f7f569741a2b3b3d95d7b366f1e5a3249066cc03",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-07.bin",
+      "file": "data/full-1.2.4-lite-07.bin",
       "bytes": 607690,
-      "sha256": "07b2e381255909c8645b09a457e1fd059acc838d41173aed72bd03fb0e21671f",
+      "sha256": "52351f01e649269d9a9c1b60c9c806463ab91cdcf91cfa2f5f603ebd4137a7f9",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-08.bin",
+      "file": "data/full-1.2.4-lite-08.bin",
       "bytes": 1549042,
-      "sha256": "e31a71f693c3fd6cfdf08e87b560a10caa130fb822a1f02693c09cfaf1de1832",
+      "sha256": "62476c52081d57062d6e0f07ca0c3c4c3f8ff1e5ef93f28736a2f424c6fe3291",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-09.bin",
+      "file": "data/full-1.2.4-lite-09.bin",
       "bytes": 1580332,
-      "sha256": "25e2f5ced4544b50ed655d55c01e29c3bb748086153df4917dfa9b2c45cdcb50",
+      "sha256": "0af83ab7bd211a0149a7b186a067e38ac9732c676694d49c18e08d916627f985",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-10.bin",
+      "file": "data/full-1.2.4-lite-10.bin",
       "bytes": 1184755,
-      "sha256": "67342a20c73075034802afafdbfb5b965f9217c27a90978311d2660c38ec3ca5",
+      "sha256": "b278bc0647d088f41c6bb9de901275fab712df9cf31229df13d8b2845326705e",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-11.bin",
+      "file": "data/full-1.2.4-lite-11.bin",
       "bytes": 1565760,
-      "sha256": "1d60eb61bb09ba6eec1fae1afc8caa533bbc9595c31f6aeed48621e28d6682a3",
+      "sha256": "17fa625cecf90e0cc00602f353d229730fb5a1149dcc3fd6593db8b106c472d9",
       "rows": 1100
     },
     {
-      "file": "data/full-1.2.3-lite-12.bin",
+      "file": "data/full-1.2.4-lite-12.bin",
       "bytes": 48238,
-      "sha256": "a5443d40cd31910643ffdbbc84456b7fd3ebaa48b1e518c9ed1cb652648b581e",
+      "sha256": "5a62e4f3e63f1c846870d8bcd029ad81f8f63ea4138afa3db36ba73e8ceae6da",
       "rows": 45
     }
   ],
-  "note": "云端自动更新 2026-12-10：新增 1 条",
+  "note": "日期改用正文落款的成文日期",
   "forms": {
     "file": "data/forms.bin",
     "bytes": 504010,
@@ -104,6 +104,16 @@
   },
   "shell": "build-5",
   "release": [
+    {
+      "date": "2026-12-01",
+      "v": "1.2.4-lite",
+      "total": 12145,
+      "added": 0,
+      "updated": 12145,
+      "removed": 0,
+      "note": "日期改用正文落款的成文日期",
+      "titles": []
+    },
     {
       "date": "2026-12-09",
       "v": "1.2.3-lite",
