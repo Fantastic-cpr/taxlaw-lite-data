@@ -32,6 +32,25 @@ CHANNEL = "29a88b67e4b149cfa9fac7919dfb08a5"
 # 公文落款日期，形如「2026年11月19日」（允许中间有空格）
 DOC_DATE_RE = re.compile(r"((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
 # 正文尾部的页面残留行，参与日期判定会误伤
+# 正文页里的附件下载链接（表样 .xls/.doc、政策原文 .pdf 等）
+ATT_RE = re.compile(r'href="([^"]*?/files/[^"]+?\.(xls|xlsx|doc|docx|pdf|wps|et|zip|rar))"', re.I)
+
+
+def attachments(h, base_url):
+    """从正文页提取附件列表：[[文件名, 绝对地址, 扩展名], ...]，去重保序。"""
+    out, seen = [], set()
+    for raw, ext in ATT_RE.findall(h):
+        url = urllib.parse.urljoin(base_url, raw.strip())
+        if url in seen:
+            continue
+        seen.add(url)
+        name = urllib.parse.unquote(url.rsplit("/", 1)[-1]).strip()
+        if not name:
+            name = "附件." + ext.lower()
+        out.append([name, url.replace("http://", "https://"), ext.lower()])
+    return out
+
+
 JUNK_LINE_RE = re.compile(r"^(【[^】]{1,8}】|--?>|→|扫一扫.*|分享到.*|关闭窗口.*|打印本页.*)$")
 
 CAT_MAP = {
@@ -212,8 +231,10 @@ def parse_detail(url):
     if not body or not title:
         return None
     pub = doc_date(body, pub)
-    return [0, title.strip(), body, cat, "法规库", aging, pub, docno,
-            guess_tax(title, body), url.replace("http://", "https://")]
+    atts = attachments(h, url)
+    row = [0, title.strip(), body, cat, "法规库", aging, pub, docno,
+           guess_tax(title, body), url.replace("http://", "https://")]
+    return row, atts
 
 
 def main():
@@ -261,13 +282,13 @@ def main():
             candidates.append((title, url))
         time.sleep(0.6)
 
-    seen, patch = set(), []
+    seen, patch, att_map = set(), [], {}
     for i, (title, url) in enumerate(candidates):
         if url in seen:
             continue
         seen.add(url)
         try:
-            row = parse_detail(url)
+            row, atts = parse_detail(url)
         except Exception as e:
             print("  抓取失败 %s: %s" % (title[:30], e))
             continue
@@ -278,11 +299,16 @@ def main():
             continue
         row[0] = next_id + len(patch)
         patch.append(row)
+        if atts:
+            att_map[str(row[0])] = atts
         print("  [id=%d] %s | %s | %s" % (row[0], row[6], row[5], row[1][:48]))
         time.sleep(0.6)
 
     json.dump(patch, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    att_out = args.out.replace(".json", "_att.json")
+    json.dump(att_map, open(att_out, "w", encoding="utf-8"), ensure_ascii=False)
     print("\n输出 %d 条 -> %s" % (len(patch), args.out))
+    print("附件清单 %d 条 -> %s" % (len(att_map), att_out))
 
 
 if __name__ == "__main__":

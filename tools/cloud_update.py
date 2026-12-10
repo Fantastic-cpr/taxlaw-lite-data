@@ -155,7 +155,11 @@ def main():
             return code
 
         note = "云端自动更新 %s：新增 %d 条" % (today_cn() or mf_before["dataDate"], len(patch))
-        proc = subprocess.run([sys.executable, UPDATE, "--patch", patch_path, "--note", note],
+        att_path = PATCH.replace(".json", "_att.json")
+        cmd2 = [sys.executable, UPDATE, "--patch", patch_path, "--note", note]
+        if os.path.exists(att_path):
+            cmd2 += ["--att", att_path]
+        proc = subprocess.run(cmd2,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, timeout=900)
         log((proc.stdout or "").strip()[-1500:])

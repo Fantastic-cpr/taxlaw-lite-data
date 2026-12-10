@@ -136,5 +136,11 @@
       "note": "数据基线：法规 12,144 篇 + 申报表 139 张",
       "titles": []
     }
-  ]
+  ],
+  "attachments": {
+    "file": "data/att-1.2.4-lite.bin",
+    "bytes": 1930,
+    "sha256": "c110513f0e086bf9bf023363a536ea1a469d5fa14f249c1a495e60265a9ebd7c",
+    "count": 26
+  }
 }

@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--patch")
     ap.add_argument("--delete")
     ap.add_argument("--note", default="")
+    ap.add_argument("--att", default="", help="附件清单 JSON（不传则自动找 patch 同名的 _att.json）")
     args = ap.parse_args()
     if not args.patch and not args.delete:
         ap.error("至少指定 --patch 或 --delete")
@@ -86,6 +87,25 @@ def main():
 
     rows.sort(key=lambda r: r[0], reverse=True)
     old = [mf["index"]["file"]] + [p["file"] for p in mf["fullParts"]]
+    if mf.get("attachments"):
+        old.append(mf["attachments"]["file"])
+
+    # 附件清单：在旧清单基础上合并本次新增的（按法规 id 归属）
+    att = {}
+    if mf.get("attachments"):
+        try:
+            att = json.loads(gzip.decompress(open(os.path.join(ROOT, mf["attachments"]["file"]), "rb").read()).decode("utf-8"))
+        except Exception:
+            att = {}
+    att_src = args.att or ((args.patch or "").replace(".json", "_att.json"))
+    base_n = len(att)
+    if att_src and os.path.exists(att_src):
+        att.update({str(k): v for k, v in json.load(open(att_src, encoding="utf-8")).items()})
+    if att:
+        print("附件清单：原有 %d 篇，合并后 %d 篇" % (base_n, len(att)))
+    if args.delete:
+        for i in json.load(open(args.delete, encoding="utf-8")):
+            att.pop(str(i), None)
 
     new_idx = [[r[0], r[1], r[2][:SNIPPET], r[3], r[4], r[5], r[6], r[7], r[8], r[9]] for r in rows]
     new_bodies = [r[2] for r in rows]
@@ -96,6 +116,13 @@ def main():
         part = write_gz("full-%s-%02d.bin" % (newv, i // CHUNK + 1), new_bodies[i:i + CHUNK])
         part["rows"] = len(new_bodies[i:i + CHUNK])
         full.append(part)
+    if att:
+        a_meta = write_gz("att-%s.bin" % newv, att)
+        a_meta["count"] = len(att)
+        mf["attachments"] = a_meta
+    else:
+        mf.pop("attachments", None)
+
     for name in old:
         path = os.path.join(ROOT, name)
         if os.path.exists(path) and name not in [index_meta["file"]] + [p["file"] for p in full]:
