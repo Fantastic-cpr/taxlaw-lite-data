@@ -168,7 +168,7 @@ def init_from_cdn():
     to_write = []
     for i, r in enumerate(idx):
         to_write.append({
-            "id": r[0], "title": r[1], "body": bodies[i],
+            "id": r[0], "title": r[1], "body": bodies[i], "summary": bodies[i][:120],
             "cat": r[3], "source": r[4], "aging": r[5],
             "pub_date": r[6], "doc_no": r[7], "tax": r[8], "url": r[9],
         })
@@ -212,6 +212,44 @@ def guess_tax(title, body):
     return ",".join(found[:3]) if found else "其他税费"
 
 
+DOC_DATE_RE = re.compile(r"((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+JUNK_LINE_RE = re.compile(r"^(【[^】]{1,8}】|--?>|→|扫一扫.*|分享到.*|关闭窗口.*|打印本页.*)$")
+
+
+def doc_date(body, fallback=""):
+    """取正文落款日期（成文日期），取不到退回网站发布时间 PubDate。
+
+    判定：末尾若干行里「整行只有一个日期」的最后一个 → 末尾最后一个日期 → PubDate。
+    遇到未来日期跳过（末句常是「自2027年1月1日起施行」），落款不会比今天晚。
+    """
+    if not body:
+        return fallback
+    lines = [l.strip() for l in body[-800:].splitlines() if l.strip()]
+    lines = [l for l in lines if not JUNK_LINE_RE.match(l)]
+    for line in reversed(lines[-14:]):
+        m = re.fullmatch(r"((?:19|20)\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", line)
+        if m:
+            got = _iso(m.groups())
+            if got:
+                return got
+    for groups in reversed(DOC_DATE_RE.findall("\n".join(lines[-14:])[-400:])):
+        got = _iso(groups)
+        if got:
+            return got
+    return fallback
+
+
+def _iso(groups):
+    try:
+        y, m, d = (int(x) for x in groups)
+        day = datetime.date(y, m, d)
+    except Exception:
+        return None
+    if day > datetime.date.today() + datetime.timedelta(days=7) or y < 1949:
+        return None
+    return "%04d-%02d-%02d" % (y, m, d)
+
+
 def parse_detail(url):
     url = url.replace("http://www.chinatax.gov.cn/zcfgk/", "https://fgk.chinatax.gov.cn/zcfgk/")
     h = fetch_tax(url)
@@ -243,6 +281,7 @@ def parse_detail(url):
             break
     if not body or not title:
         return None
+    pub = doc_date(body, pub)
     return [title.strip(), body, cat, "法规库", aging, pub, docno,
             guess_tax(title, body), url.replace("http://", "https://")]
 
@@ -302,10 +341,27 @@ def daily(pages=3):
     for i, r in enumerate(patch):
         to_write.append({
             "id": max_id + 1 + i,
-            "title": r[0], "body": r[1], "cat": r[2], "source": r[3],
+            "title": r[0], "body": r[1], "summary": r[1][:120],
+            "cat": r[2], "source": r[3],
             "aging": r[4], "pub_date": r[5], "doc_no": r[6], "tax": r[7], "url": r[8],
         })
     n = db_upsert(to_write)
+    # 更新 meta 版本，前端据此提示有新数据
+    try:
+        ver = time.strftime("%Y%m%d%H%M%S")
+        body = json.dumps([
+            {"key": "version", "value": "1.0." + ver},
+            {"key": "total", "value": str(len(ids) + n)},
+            {"key": "dataDate", "value": time.strftime("%Y-%m-%d")},
+        ], ensure_ascii=False).encode("utf-8")
+        meta_api = API.replace("/laws", "/meta")
+        req(meta_api, data=body, headers={
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+        })
+        log("meta 版本已更新：1.0.%s" % ver)
+    except Exception as e:
+        log("meta 更新跳过：%s" % e)
     log("=== 每日增量完成：新增 %d 条，当前共 %d 条 ===" % (n, len(ids) + n))
 
 
