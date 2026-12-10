@@ -98,9 +98,9 @@
   "note": "日期改用正文落款的成文日期",
   "forms": {
     "file": "data/forms.bin",
-    "bytes": 504010,
-    "sha256": "74e93054ad70554b6f38757d7c0a230f88e8b5b91513d78e6f856a842a6675a8",
-    "count": 139
+    "bytes": 505045,
+    "sha256": "de537b4768e8a3a4c2acc599974639b6a29c8a6189c17772cc508b410a247ce6",
+    "count": 141
   },
   "shell": "build-5",
   "release": [

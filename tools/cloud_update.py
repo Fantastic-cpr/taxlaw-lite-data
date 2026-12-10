@@ -166,6 +166,17 @@ def main():
         if proc.returncode != 0:
             raise RuntimeError("重建失败，退出码 %d" % proc.returncode)
 
+        # 附件里的 Excel 表样自动并入申报表库（缺解析库时跳过，不影响主流程）
+        merger = os.path.join(BASE, "merge_forms.py")
+        if os.path.exists(merger):
+            proc2 = subprocess.run([sys.executable, merger],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, timeout=600)
+            tail = (proc2.stdout or "").strip().splitlines()[-3:]
+            log("并入申报表：" + " / ".join(tail))
+            if proc2.returncode != 0:
+                log("并入申报表失败（忽略，不影响法规更新）")
+
         idx2, mf_after = load_rows()
         if len(idx2) != len(idx) + len(patch):
             raise RuntimeError("条数异常：预期 %d，实际 %d" % (len(idx) + len(patch), len(idx2)))

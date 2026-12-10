@@ -54,6 +54,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 安装表格解析依赖
+        run: pip install --quiet xlrd openpyxl
+
       - name: 抓取并重建
         id: upd
         env:
