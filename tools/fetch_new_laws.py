@@ -49,13 +49,31 @@ def norm_url(u):
     return u.replace("http://www.chinatax.gov.cn/zcfgk/", "http://fgk.chinatax.gov.cn/zcfgk/")
 
 
+def data_shards():
+    """库内所有法规数据分片。
+
+    兼容两种命名：老的 index.bin / full-01.bin，新的 index-<版本>.bin / full-<版本>-01.bin。
+    （2026-12-10 起改用带版本号的文件名，只为避开 CDN 缓存；这里必须两种都认，
+      否则算不出最大 id，新条目会从 1 开始编号并与库内冲突。）
+    """
+    out = []
+    try:
+        names = sorted(os.listdir(SRC))
+    except FileNotFoundError:
+        return out
+    for f in names:
+        if not f.endswith(".bin") or f == "forms.bin":
+            continue          # forms.bin 是申报表，不是法规
+        if f.startswith("index") or f.startswith("full-"):
+            out.append(os.path.join(SRC, f))
+    return out
+
+
 def existing():
     urls, titles = set(), set()
-    idx = os.path.join(SRC, "index.bin")
-    files = []
-    if os.path.exists(idx):
-        files = [idx] + [os.path.join(SRC, f) for f in os.listdir(SRC) if f.startswith("full-")]
-    else:
+    files = data_shards()
+    if not files:
+        # 兜底：极早期的全量版目录用 *.gz
         files = [os.path.join(SRC, f) for f in os.listdir(SRC) if f.endswith(".gz")]
     for p in files:
         try:
@@ -149,9 +167,9 @@ def main():
     args = ap.parse_args()
 
     old_urls, old_titles = existing()
-    src_idx = os.path.join(SRC, "index.bin")
-    id_files = [src_idx] + [os.path.join(SRC, f) for f in os.listdir(SRC) if f.startswith("full-")] \
-        if os.path.exists(src_idx) else [os.path.join(SRC, f) for f in os.listdir(SRC) if f.endswith(".gz")]
+    id_files = data_shards()
+    if not id_files:
+        id_files = [os.path.join(SRC, f) for f in os.listdir(SRC) if f.endswith(".gz")]
     max_id = 0
     for p in id_files:
         try:
