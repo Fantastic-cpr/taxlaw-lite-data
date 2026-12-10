@@ -87,6 +87,19 @@ def db_get_ids():
     return ids, urls
 
 
+def db_newest_date(fallback=""):
+    """库里最新一篇的 pub_date。meta 的「数据截至」应当取它，而不是写入当天。"""
+    try:
+        u = API + "?select=pub_date&order=pub_date.desc&limit=1"
+        _, txt = req(u)
+        rows = json.loads(txt)
+        if rows and rows[0].get("pub_date"):
+            return rows[0]["pub_date"]
+    except Exception as e:
+        log("取最新日期失败：%s" % e)
+    return fallback or time.strftime("%Y-%m-%d")
+
+
 def db_upsert(rows):
     """批量 upsert。rows 为 dict 列表，每批 40 条。"""
     ok = 0
@@ -352,7 +365,7 @@ def daily(pages=3):
         body = json.dumps([
             {"key": "version", "value": "1.0." + ver},
             {"key": "total", "value": str(len(ids) + n)},
-            {"key": "dataDate", "value": time.strftime("%Y-%m-%d")},
+            {"key": "dataDate", "value": db_newest_date()},
         ], ensure_ascii=False).encode("utf-8")
         meta_api = API.replace("/laws", "/meta")
         req(meta_api, data=body, headers={
