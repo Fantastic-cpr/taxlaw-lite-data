@@ -1,0 +1,130 @@
+{
+  "version": "1.2.3-lite",
+  "dataDate": "2026-12-09",
+  "total": 12145,
+  "snippetChars": 120,
+  "fields": [
+    "id",
+    "title",
+    "body",
+    "cat",
+    "source",
+    "aging",
+    "date",
+    "docNo",
+    "tax",
+    "url"
+  ],
+  "index": {
+    "file": "data/index-1.2.3-lite.bin",
+    "bytes": 1419946,
+    "sha256": "f5bfcb91057f303c4e640b7e936535710a89892e23eeefc019679eb6a565b0d1",
+    "rows": 12145
+  },
+  "fullParts": [
+    {
+      "file": "data/full-1.2.3-lite-01.bin",
+      "bytes": 891830,
+      "sha256": "0170c7a2692891c3f2c232f91f0d568ccb4a6330ba22c7656af3aba3c3bdb864",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-02.bin",
+      "bytes": 996482,
+      "sha256": "390f8372851416d5210e3e439d066f584c1c179c5fbb3c951b0953e91cfb98bf",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-03.bin",
+      "bytes": 1001904,
+      "sha256": "38b64d7438d4ff45f669069b4bc5d6369cd9cd76647c9ed142fcc189973edca0",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-04.bin",
+      "bytes": 979990,
+      "sha256": "cdccda41899140fa653be66b828758e800ed248ba8c18768e7234313fb8e9684",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-05.bin",
+      "bytes": 1316913,
+      "sha256": "a47098e9fd435f3188a6e45c44cc0d4aa814ec13960224a638de7a457d8c1c6d",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-06.bin",
+      "bytes": 1027613,
+      "sha256": "397f4816cbcf7df9277e749b74fb90b3b6a91dabf41c119d6585556c407ce179",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-07.bin",
+      "bytes": 607690,
+      "sha256": "07b2e381255909c8645b09a457e1fd059acc838d41173aed72bd03fb0e21671f",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-08.bin",
+      "bytes": 1549042,
+      "sha256": "e31a71f693c3fd6cfdf08e87b560a10caa130fb822a1f02693c09cfaf1de1832",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-09.bin",
+      "bytes": 1580332,
+      "sha256": "25e2f5ced4544b50ed655d55c01e29c3bb748086153df4917dfa9b2c45cdcb50",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-10.bin",
+      "bytes": 1184755,
+      "sha256": "67342a20c73075034802afafdbfb5b965f9217c27a90978311d2660c38ec3ca5",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-11.bin",
+      "bytes": 1565760,
+      "sha256": "1d60eb61bb09ba6eec1fae1afc8caa533bbc9595c31f6aeed48621e28d6682a3",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.3-lite-12.bin",
+      "bytes": 48238,
+      "sha256": "a5443d40cd31910643ffdbbc84456b7fd3ebaa48b1e518c9ed1cb652648b581e",
+      "rows": 45
+    }
+  ],
+  "note": "云端自动更新 2026-12-10：新增 1 条",
+  "forms": {
+    "file": "data/forms.bin",
+    "bytes": 504010,
+    "sha256": "74e93054ad70554b6f38757d7c0a230f88e8b5b91513d78e6f856a842a6675a8",
+    "count": 139
+  },
+  "shell": "build-5",
+  "release": [
+    {
+      "date": "2026-12-09",
+      "v": "1.2.3-lite",
+      "total": 12145,
+      "added": 1,
+      "updated": 0,
+      "removed": 0,
+      "note": "云端自动更新 2026-12-10：新增 1 条",
+      "titles": [
+        "商务部办公厅等8单位关于推进企业出海服务“高效办成一件事”的通知"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "v": "1.2.2-lite",
+      "total": 12144,
+      "added": 0,
+      "updated": 0,
+      "removed": 0,
+      "note": "数据基线：法规 12,144 篇 + 申报表 139 张",
+      "titles": []
+    }
+  ]
+}

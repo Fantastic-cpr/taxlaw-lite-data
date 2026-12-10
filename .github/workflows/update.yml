@@ -1,0 +1,103 @@
+name: 轻量版数据云端更新
+
+on:
+  schedule:
+    # 每天 08:23（北京时间）= 00:23 UTC
+    # 特意避开整点：GitHub 官方提示整点前后负载高，排程任务可能被延后或丢弃。
+    # 不依赖准点执行 —— 下游判断「今天有没有更新」而不是「08:23 是否已更新」。
+    - cron: "23 0 * * *"
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "抓取列表页数"
+        required: false
+        default: "3"
+      dry_run:
+        description: "试运行（只校验不写入）"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lite-data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抓取并重建
+        id: upd
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          set +e
+          extra=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then extra="--dry-run"; fi
+          python3 tools/cloud_update.py --pages "${{ inputs.pages || 3 }}" $extra
+          code=$?
+          set -e
+          if [ "$code" = "3" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$code" = "0" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::云端更新失败，退出码 $code（详见上方日志与 state/last_run.json）"
+          exit "$code"
+
+      - name: 提交并推送（单提交历史，仓库体积恒定）
+        if: steps.upd.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "taxlib-bot"
+          git config user.email "taxlib-bot@users.noreply.github.com"
+          msg="data: $(python3 - <<'PY'
+          import json
+          d = json.load(open("state/last_run.json", encoding="utf-8"))
+          print("%s 新增 %s 条 -> %s（%s 篇）" % (d.get("time",""), d.get("added",0), d.get("version_after",""), d.get("total",0)))
+          PY
+          )"
+          git add -A
+          git checkout --orphan latest
+          git commit -q -m "$msg"
+          git branch -D main || true
+          git branch -m main
+          git push -f origin main
+          echo "已推送：$msg"
+
+      - name: 刷新 CDN 清单缓存
+        if: steps.upd.outputs.changed == 'true'
+        run: |
+          # 数据文件名带版本号，天然不撞缓存；只有 manifest 路径固定，必须主动刷新
+          u="https://purge.jsdelivr.net/gh/Fantastic-cpr/taxlaw-lite-data@main/data/manifest.json"
+          for i in 1 2 3; do
+            out=$(curl -s --max-time 30 "$u" || true)
+            echo "$out"
+            case "$out" in
+              *'"status": "finished"'*|*'"status":"finished"'*) echo "缓存已刷新"; break;;
+            esac
+            sleep 5
+          done
+
+      - name: 结果摘要
+        if: always()
+        run: |
+          if [ -f state/last_run.json ]; then cat state/last_run.json; fi

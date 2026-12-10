@@ -1,0 +1,13 @@
+{
+  "time": "2026-12-10",
+  "success": true,
+  "changed": true,
+  "added": 1,
+  "message": "新增 1 条，已重建至 12145 篇（1.2.3-lite）",
+  "errors": [],
+  "before": 12144,
+  "version_before": "1.2.2-lite",
+  "total": 12145,
+  "version_after": "1.2.3-lite",
+  "dataDate": "2026-12-09"
+}
