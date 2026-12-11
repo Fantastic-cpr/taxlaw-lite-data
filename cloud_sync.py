@@ -21,9 +21,15 @@ import urllib.parse
 import urllib.request
 
 API = "https://tax-law-cloud.app.workbuddy.host/.cloud/database/rest/laws"
+FORMS_API = "https://tax-law-cloud.app.workbuddy.host/.cloud/database/rest/forms"
+META_API = "https://tax-law-cloud.app.workbuddy.host/.cloud/database/rest/meta"
 KEY = "wbpk_apF339x0AhkVGqpvK8Zk1e_TWOPGyRaMJ1T5HMbwqYDJ1UIEzezTZb0"
 CDN = "https://cdn.jsdelivr.net/gh/Fantastic-cpr/taxlaw-lite-data@main/"
 LOGS = []
+
+# forms.bin 13 列 → 云数据库具名列（顺序与轻量版数组下标一一对应）
+FORM_COLS = ["id", "title", "tax", "kind", "doc_no", "pub_date", "url",
+             "fmt", "sheets", "num", "sample_html", "guide_text", "law_id"]
 
 # 总局法规库
 TAX_API = "https://www.chinatax.gov.cn/getFileListByCodeId"
@@ -378,20 +384,143 @@ def daily(pages=3):
     log("=== 每日增量完成：新增 %d 条，当前共 %d 条 ===" % (n, len(ids) + n))
 
 
+def meta_get(key, default=""):
+    """读 meta 表的单个键。"""
+    try:
+        _, txt = req(META_API + "?select=value&key=eq." + urllib.parse.quote(key))
+        rows = json.loads(txt)
+        return rows[0]["value"] if rows else default
+    except Exception:
+        return default
+
+
+def meta_put(pairs):
+    """批量 upsert meta 键值。"""
+    body = json.dumps(
+        [{"key": k, "value": str(v)} for k, v in pairs], ensure_ascii=False
+    ).encode("utf-8")
+    st, txt = req(META_API, data=body, headers={
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal",
+    })
+    if st not in (200, 201, 204):
+        raise RuntimeError("meta 写入失败 HTTP %s: %s" % (st, txt[:200]))
+
+
+def sync_forms(force=False):
+    """申报表同步：按 manifest 的 sha256 指纹判断是否需要更新，变了才拉 505KB 正文。
+
+    forms.bin 由轻量版 GitHub Actions 每日并入新法规附件后生成，托管在 jsDelivr。
+    这里把它镜像进云数据库 forms 表，前端从库里读，摆脱慢速且不稳定的 CDN 直连。
+    """
+    log("=== 申报表同步开始 ===")
+    # 1) 读云端 manifest（仅约 4KB，很快），取申报表指纹
+    _, txt = req(CDN + "data/manifest.json?t=%d" % int(time.time()))
+    mf = json.loads(txt)
+    finfo = mf.get("forms") or {}
+    sha = finfo.get("sha256") or ""
+    cnt = finfo.get("count") or 0
+    if not sha or not cnt:
+        raise RuntimeError("manifest 缺少 forms 指纹字段")
+    log("云端申报表 %s 张，sha256=%s" % (cnt, sha[:16]))
+
+    # 2) 指纹未变则跳过，绝大多数日子零下载
+    old_sha = meta_get("forms_sha256")
+    if old_sha == sha and not force:
+        log("=== 申报表无变化，跳过（指纹一致）===")
+        return 0
+
+    # 3) 拉 forms.bin（带重试；jsDelivr 对大文件偶发慢/截断）
+    last = None
+    raw = None
+    for attempt in range(4):
+        try:
+            st, raw = req(CDN + "data/forms.bin?t=%d" % int(time.time()) + "&a=%d" % attempt,
+                          timeout=120, retry=0, raw=True)
+            if st != 200 or not raw:
+                raise RuntimeError("HTTP %s" % st)
+            break
+        except Exception as e:
+            last = e
+            log("forms.bin 拉取失败(第%d次)：%s" % (attempt + 1, e))
+            raw = None
+            time.sleep(2 * (attempt + 1))
+    if raw is None:
+        raise RuntimeError("forms.bin 拉取失败：%s" % last)
+
+    # 4) 校验 sha256，防止把截断/陈旧的文件写进库
+    import hashlib
+    got = hashlib.sha256(raw).hexdigest()
+    if got != sha:
+        raise RuntimeError("forms.bin 校验不一致：期望 %s，实际 %s" % (sha[:16], got[:16]))
+    log("forms.bin %d 字节，sha256 校验通过" % len(raw))
+
+    # 5) 解压解析，映射到具名字段
+    rows = json.loads(gzip.decompress(raw).decode("utf-8"))
+    if len(rows) != cnt:
+        log("警告：解析 %d 张，manifest 标称 %d 张" % (len(rows), cnt))
+    def clean_ctrl(s):
+        """去掉 0x00-0x1F 控制字符（保留换行/回车/制表）。
+
+        部分填报说明抓取时混进了 .doc 二进制头（含大量 NUL），
+        PostgreSQL 会报 22P05 unsupported Unicode escape sequence。
+        """
+        s = s if isinstance(s, str) else ("" if s is None else str(s))
+        return "".join(ch for ch in s if ord(ch) >= 32 or ch in "\n\r\t")
+
+    to_write = []
+    for r in rows:
+        d = {}
+        for i, col in enumerate(FORM_COLS):
+            d[col] = clean_ctrl(r[i] if i < len(r) else "")
+        try:
+            d["id"] = int(d["id"])
+        except (ValueError, TypeError):
+            continue
+        to_write.append(d)
+
+    # 6) 批量 upsert（每批 8 条，避免单条 61KB 表样 HTML 撑大载荷）
+    ok = 0
+    B = 8
+    for i in range(0, len(to_write), B):
+        batch = to_write[i:i + B]
+        body = json.dumps(batch, ensure_ascii=False).encode("utf-8")
+        st, tb = req(FORMS_API, data=body, headers={
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+        })
+        if st not in (200, 201, 204):
+            raise RuntimeError("forms 写入失败 HTTP %s: %s" % (st, tb[:200]))
+        ok += len(batch)
+        log("forms 已写入 %d/%d" % (ok, len(to_write)))
+
+    # 7) 更新指纹与张数，供前端显示与下次比对
+    meta_put([
+        ("forms_sha256", sha),
+        ("forms_count", str(ok)),
+        ("forms_date", time.strftime("%Y-%m-%d")),
+    ])
+    log("=== 申报表同步完成：%d 张，指纹已更新 ===" % ok)
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--init", action="store_true", help="全量初始化")
-    ap.add_argument("--daily", action="store_true", help="每日增量")
+    ap.add_argument("--init", action="store_true", help="全量初始化法规")
+    ap.add_argument("--daily", action="store_true", help="每日增量法规")
+    ap.add_argument("--forms", action="store_true", help="同步申报表")
     ap.add_argument("--pages", type=int, default=3)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    if not (args.init or args.daily):
-        ap.error("需指定 --init 或 --daily")
+    if not (args.init or args.daily or args.forms):
+        ap.error("需指定 --init、--daily 或 --forms")
     try:
         if args.init:
             init_from_cdn()
         if args.daily:
             daily(args.pages)
+        if args.forms:
+            sync_forms(force=args.init)
         return 0
     except Exception as e:
         log("失败：%s" % e)
