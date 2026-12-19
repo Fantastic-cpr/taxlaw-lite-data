@@ -1,3 +1,7 @@
+# ⚠️ 已暂停（2026-12-19，龙主要求「这版暂时取消」）
+# 恢复方法：把下面 jobs.update 的 `if: false` 删掉，并取消 schedule 的注释即可。
+# 暂停期间：GitHub 排程不触发；cron-job.org 发来的 workflow_dispatch 仍会建一条
+# 空 run，但 job 直接 skip，不会抓取、不会推送、不会刷 CDN。
 name: 轻量版数据云端更新
 
 # ── 设计约定（改这个文件前先读）────────────────────────────────────
@@ -11,10 +15,8 @@ name: 轻量版数据云端更新
 # ──────────────────────────────────────────────────────────────────
 
 on:
-  schedule:
-    # 每天 08:23（北京时间）= 00:23 UTC
-    # 特意避开整点：GitHub 官方提示整点前后负载高，排程任务可能被延后或丢弃。
-    - cron: "23 0 * * *"
+  # schedule:  # 已暂停：见文件顶部说明，恢复时取消这几行注释
+  #   - cron: "23 0 * * *"
   workflow_dispatch:
     inputs:
       pages:
@@ -36,6 +38,7 @@ concurrency:
 
 jobs:
   update:
+    if: false   # 已暂停：cron-job.org 的 dispatch 到此为止，不执行任何更新
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
