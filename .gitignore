@@ -1,0 +1,4 @@
+state/patch.json
+__pycache__/
+*.pyc
+.DS_Store

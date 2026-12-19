@@ -1,0 +1,27 @@
+name: 定时自检
+
+# 用途：确认 GitHub 的 schedule 触发器是否为本仓库投递事件。
+# 本工作流只打印时间，不读写数据、不提交。
+#
+# 2026-12-10 首轮判定：改为 */5 后观察 22 分钟、跨 4 个触发点，
+#   运行数始终为 0 → 当时判定「未投递」。
+# 本次按计划拉长窗口，原样保留观察满 24 小时：
+#   若 2026-12-11 08:00（北京）后仍无 event=schedule 的运行，可删除本文件。
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 打印时间
+        run: |
+          echo "ping ok"
+          echo "utc=$(date -u '+%Y-%m-%d %H:%M:%S')"

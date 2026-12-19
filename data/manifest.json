@@ -1,0 +1,172 @@
+{
+  "version": "1.2.6-lite",
+  "dataDate": "2026-12-15",
+  "total": 12149,
+  "snippetChars": 120,
+  "fields": [
+    "id",
+    "title",
+    "body",
+    "cat",
+    "source",
+    "aging",
+    "date",
+    "docNo",
+    "tax",
+    "url"
+  ],
+  "index": {
+    "file": "data/index-1.2.6-lite.bin",
+    "bytes": 1420428,
+    "sha256": "8762cfa085f05a143d7ce3b4ffc03976829ece9885656b5869d7a12a4e597c02",
+    "rows": 12149
+  },
+  "fullParts": [
+    {
+      "file": "data/full-1.2.6-lite-01.bin",
+      "bytes": 895302,
+      "sha256": "80f4742b958eea8a360fcce4f58b93d0807bd77c72c74578102ec47e4d2923de",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-02.bin",
+      "bytes": 993802,
+      "sha256": "fcbee5c93974588e079ffb628e891aebebe18f85083ec2f783fe739a09c04def",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-03.bin",
+      "bytes": 1000827,
+      "sha256": "5a3b04213407a127162e508870b53d84f8ea363acd91d6c6269a0050fbb3d0cf",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-04.bin",
+      "bytes": 980447,
+      "sha256": "038c214301ba168bf3f416ce92b44a9d205db16e66e30375fdfe3bb046764a48",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-05.bin",
+      "bytes": 1322109,
+      "sha256": "13084bcd617b2fa909b4b33b38392239ad758a3b8ea195231c1cbbf7b6b917e6",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-06.bin",
+      "bytes": 1027792,
+      "sha256": "1bc2d8b4a1455a605f36810b227e89d7cba6225dd43d4f26c6f279e637c126eb",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-07.bin",
+      "bytes": 606660,
+      "sha256": "2bacc0c38975845183915fcbb479799dbefc25c8f3fa806983cc51e9c180bd2d",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-08.bin",
+      "bytes": 1544251,
+      "sha256": "634b71e3d9b78f06ec41bc591f7271bc6855f8d6aa2efb530d61c4d2e3222af7",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-09.bin",
+      "bytes": 1583177,
+      "sha256": "116e553a53fa2b86831dbe519e9705ce309b04a7e927da099e7ca8eaf775105a",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-10.bin",
+      "bytes": 1181852,
+      "sha256": "0d1be3b3abd123389a34c2cfb84516b7f026682be73071a89df98ac05310c681",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-11.bin",
+      "bytes": 1570050,
+      "sha256": "daab18b263793bd1d0c1e26717bc4d49241f5edbde65c216b842f2d876bdf463",
+      "rows": 1100
+    },
+    {
+      "file": "data/full-1.2.6-lite-12.bin",
+      "bytes": 50380,
+      "sha256": "f34ca8f16a8929e2cbead156cdc034e66c2602acae765dd752b9f5265313ae9b",
+      "rows": 49
+    }
+  ],
+  "note": "云端自动更新 2026-12-19：新增 1 条",
+  "forms": {
+    "file": "data/forms.bin",
+    "bytes": 505045,
+    "sha256": "de537b4768e8a3a4c2acc599974639b6a29c8a6189c17772cc508b410a247ce6",
+    "count": 141
+  },
+  "shell": "build-5",
+  "release": [
+    {
+      "date": "2026-12-15",
+      "v": "1.2.6-lite",
+      "total": 12149,
+      "added": 1,
+      "updated": 0,
+      "removed": 0,
+      "note": "云端自动更新 2026-12-19：新增 1 条",
+      "titles": [
+        "国家税务总局 工业和信息化部关于发布《免征车辆购置税的设有固定装置的非运输专用作业车辆目录》（第二十四批）的公告"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "v": "1.2.5-lite",
+      "total": 12148,
+      "added": 3,
+      "updated": 0,
+      "removed": 0,
+      "note": "云端自动更新 2026-12-14：新增 3 条",
+      "titles": [
+        "国家税务总局关于调整消费税征收环节等有关征管事项的公告",
+        "财政部 海关总署 税务总局关于调整消费税征收环节等有关事项的公告",
+        "财政部 海关总署 税务总局关于平潭综合实验区货物进出口税收政策的通知"
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "v": "1.2.4-lite",
+      "total": 12145,
+      "added": 0,
+      "updated": 12145,
+      "removed": 0,
+      "note": "日期改用正文落款的成文日期",
+      "titles": []
+    },
+    {
+      "date": "2026-12-09",
+      "v": "1.2.3-lite",
+      "total": 12145,
+      "added": 1,
+      "updated": 0,
+      "removed": 0,
+      "note": "云端自动更新 2026-12-10：新增 1 条",
+      "titles": [
+        "商务部办公厅等8单位关于推进企业出海服务“高效办成一件事”的通知"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "v": "1.2.2-lite",
+      "total": 12144,
+      "added": 0,
+      "updated": 0,
+      "removed": 0,
+      "note": "数据基线：法规 12,144 篇 + 申报表 139 张",
+      "titles": []
+    }
+  ],
+  "attachments": {
+    "file": "data/att-1.2.6-lite.bin",
+    "bytes": 2137,
+    "sha256": "d0b51277192cb27476c10bb33e5ca80f6934840cd6b417f4b349c8ba465ae6bd",
+    "count": 30
+  }
+}
